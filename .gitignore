@@ -1,6 +1,31 @@
+# Dependências
 node_modules/
+
+# Variáveis de ambiente
 .env
-.DS_Store
+.env.*
+!.env.example
+
+# Uploads enviados pelos usuários (mantém apenas a pasta)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Build e artefatos
+dist/
+build/
+frontend/dist/
+coverage/
+
+# Logs
 *.log
-frontend/dist
+npm-debug.log*
+
+# Sistema operacional / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Bancos de dados locais / artefatos
 *.db
+*.db-journal

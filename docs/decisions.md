@@ -54,6 +54,9 @@ Para um MVP e projeto de portfólio, o SQLite oferece zero configuração de ser
 ### Data
 31/08/2026
 
+### Status
+**Substituída pela [ADR-008](#adr-008--migração-para-postgresql).**
+
 ---
 
 ## ADR-005 — Processamento de PDF
@@ -92,3 +95,71 @@ O Render permite hospedar aplicações Node.js gratuitamente, suporta comandos d
 
 ### Data
 08/09/2026
+
+---
+
+## ADR-008 — Migração para PostgreSQL
+
+### Decisão
+Migrar a persistência de SQLite (`better-sqlite3`) para PostgreSQL, utilizando o driver `pg` com um Pool de conexões e schema versionado em `database/schema.sql`.
+
+### Motivo
+O SQLite não atende bem a ambientes de produção com múltiplas instâncias e concorrência de escrita. O PostgreSQL é um banco relacional robusto, amplamente suportado por serviços gerenciados (Neon, Supabase, Render), e permite manter o schema em SQL explícito. O texto extraído continua armazenado na coluna `extracted_data`, preservando o modelo de tabela única.
+
+### Consequências
+- A tabela passa a usar `SERIAL` como chave primária e `TIMESTAMPTZ` para datas.
+- A aplicação usa uma connection string única em `DATABASE_URL`.
+- A dependência `better-sqlite3` foi removida do `backend/package.json`, pois não é mais usada pelo código.
+
+### Data
+Registrada em 20/12/2026 (documentação retroativa da migração).
+
+---
+
+## ADR-009 — Containerização com Docker
+
+### Decisão
+Empacotar a aplicação com Dockerfile e orquestrar aplicação + banco com Docker Compose.
+
+### Motivo
+O Dockerfile compila o frontend com Vite e executa o backend Node, enquanto o Compose sobe o PostgreSQL com volume persistente e healthcheck. Isso padroniza o ambiente de execução e facilita reproduzir o projeto localmente.
+
+### Data
+Registrada em 20/12/2026 (documentação retroativa).
+
+---
+
+## ADR-010 — Testes Automatizados
+
+### Decisão
+Utilizar Jest e Supertest para testes de API.
+
+### Motivo
+Supertest permite exercitar o app Express sem abrir uma porta real, e o Jest oferece uma suíte simples de asserções e execução. Os testes atuais cobrem health check e o ciclo de documentos (listagem, upload, rejeição de não-PDF e exclusão).
+
+### Limitação conhecida
+Os testes de documentos dependem de um PostgreSQL acessível com as variáveis de ambiente configuradas e gravam o PDF de teste em `backend/uploads/`.
+
+### Data
+Registrada em 20/12/2026 (documentação retroativa).
+
+---
+
+## ADR-011 — Connection string única, SSL via sslmode e remoção do utf8Middleware
+
+### Decisão
+1. Configurar o PostgreSQL por uma única `DATABASE_URL`, com o SSL definido pelo `sslmode` da própria URL (`verify-full` em serviços gerenciados).
+2. Remover o `utf8Middleware`, que chamava `req.setEncoding('utf8')` em requisições multipart.
+
+### Motivo
+- A connection string única é o padrão dos provedores gerenciados (Neon, Supabase, Render) e elimina a combinação de variáveis `DB_*` com `DB_SSL`.
+- `sslmode=verify-full` valida o certificado do servidor, em vez de desabilitar a verificação (`rejectUnauthorized: false`).
+- `req.setEncoding('utf8')` fazia o Multer gravar o binário do PDF como texto re-codificado em UTF-8, substituindo bytes inválidos por `U+FFFD`. O PDF chegava corrompido ao `pdf-parse`, que retornava apenas marcadores de página (`-- 1 of 1 --`) com status `completed`.
+
+### Consequências
+- A configuração do banco no backend passa a ser apenas `DATABASE_URL` (sem `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` ou `DB_SSL`).
+- O serviço `db` do Docker Compose ainda usa `DB_*` para inicializar o PostgreSQL; são contextos diferentes (Compose vs. aplicação).
+- Uploads binários voltam a ser preservados; PDFs já corrompidos precisam ser reenviados.
+
+### Data
+Registrada em 20/12/2026.

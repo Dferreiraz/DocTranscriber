@@ -7,7 +7,7 @@ Este documento acompanha a evolução do projeto, desde o planejamento até o de
 ## Fase 1 — Planejamento e Documentação
 - [x] Definir requisitos e escopo do projeto
 - [x] Definir arquitetura (Frontend, Backend, Database)
-- [x] Definir stack tecnológica (Node, Express, React, Tailwind, SQLite)
+- [x] Definir stack tecnológica (Node, Express, React, Tailwind; SQLite na versão inicial, migrado para PostgreSQL na Fase 7)
 - [x] Criar estrutura de pastas do monorepo
 - [x] Configurar Git e `.gitignore`
 - [x] Criar documentação inicial (Branding, Architecture, API, Database, Decisions)
@@ -24,7 +24,7 @@ Este documento acompanha a evolução do projeto, desde o planejamento até o de
 ---
 
 ## Fase 3 — Banco de Dados e API REST
-- [x] Modelagem e criação do banco de dados SQLite (`better-sqlite3`)
+- [x] Modelagem e criação do banco de dados SQLite (`better-sqlite3`) — posteriormente migrado para PostgreSQL
 - [x] Implementação de `AUTOINCREMENT` e constraints (`NOT NULL`, `DEFAULT`)
 - [x] `GET /api/health` (Health Check)
 - [x] `POST /api/documents` (Upload e registro inicial)
@@ -75,6 +75,20 @@ Este documento acompanha a evolução do projeto, desde o planejamento até o de
 
 ---
 
+## Fase 8 — Próximas iterações
+- [ ] GIF demonstrando o fluxo completo
+- [ ] Print da exportação XLSX
+- [ ] CI/CD com GitHub Actions
+- [ ] Autenticação de usuários
+- [ ] OCR para PDFs escaneados
+- [ ] Busca, paginação e filtros na interface
+- [ ] Remoção do arquivo físico ao excluir um documento
+- [ ] Testes isolados com banco dedicado
+
+---
+
 ## 📌 Status Atual
 
-✅ **Concluído** (Versão 2.0.0)
+**MVP concluído, com próximas iterações planejadas.**
+
+O fluxo principal (upload → extração → visualização → download → exportação XLSX), a persistência em PostgreSQL, o ambiente Docker e os testes automatizados estão implementados. As pendências estão listadas na Fase 8 e nas limitações conhecidas do [README](../README.md).

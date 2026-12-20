@@ -2,48 +2,84 @@
 
 ## Visão Geral
 
-O DocTranscriber utiliza o **SQLite** como seu banco de dados relacional, gerenciado através da biblioteca `better-sqlite3` para garantir alta performance em operações síncronas de leitura e escrita.
+O DocTranscriber utiliza o **PostgreSQL** como banco de dados relacional, acessado pelo backend através da biblioteca `pg` (Pool de conexões).
 
-A arquitetura do banco foi desenhada para ser simples, robusta e fácil de portar, utilizando uma abordagem de tabela única para o MVP, armazenando os dados extraídos diretamente no registro do documento.
+A arquitetura do banco é simples e direta: uma única tabela (`documents`) concentra os metadados do arquivo e o texto extraído do PDF. O schema fica versionado em [`database/schema.sql`](../database/schema.sql) e é aplicado automaticamente na inicialização do servidor pela função `initDb()`.
 
 ---
 
 ## Schema (Tabela `documents`)
 
-A tabela principal armazena todos os metadados e o conteúdo processado dos arquivos enviados.
+```sql
+CREATE TABLE IF NOT EXISTS documents (
+    id SERIAL PRIMARY KEY,
+    filename TEXT NOT NULL,
+    filepath TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending',
+    extracted_data TEXT,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+)
+```
 
 | Coluna | Tipo | Restrições | Descrição |
 | :--- | :--- | :--- | :--- |
-| `id` | INTEGER | PRIMARY KEY, AUTOINCREMENT | Identificador único e sequencial do documento. |
-| `filename` | TEXT | NOT NULL | Nome original do arquivo PDF enviado pelo usuário. |
-| `filepath` | TEXT | NOT NULL | Caminho relativo onde o arquivo físico está salvo no servidor (ex: `uploads/123-arquivo.pdf`). |
-| `status` | TEXT | NOT NULL, DEFAULT 'pending' | Estado atual do processamento do documento. |
-| `extracted_data` | TEXT | NULL | Conteúdo de texto extraído do PDF (pode ser texto puro ou uma string JSON). |
-| `created_at` | TEXT | NOT NULL | Data e hora de criação do registro (formato ISO 8601). |
+| `id` | `SERIAL` | PRIMARY KEY | Identificador único e sequencial do documento. |
+| `filename` | `TEXT` | NOT NULL | Nome original do PDF enviado pelo usuário. |
+| `filepath` | `TEXT` | NOT NULL | Caminho do arquivo salvo no servidor. |
+| `status` | `TEXT` | NOT NULL, DEFAULT `'pending'` | Estado atual do processamento. |
+| `extracted_data` | `TEXT` | NULL | Texto extraído do PDF. |
+| `created_at` | `TIMESTAMPTZ` | DEFAULT `CURRENT_TIMESTAMP` | Data e hora de criação do registro. |
 
 ---
 
 ## Fluxo de Status (`status`)
 
-O campo `status` controla o ciclo de vida do processamento do documento:
+1. **`pending`** (valor padrão do schema): registro criado, mas processamento ainda não iniciado.
+2. **`processing`**: o upload foi recebido e o texto está sendo extraído. O controller grava este status ao inserir o registro.
+3. **`completed`**: a extração terminou com sucesso e `extracted_data` foi populado.
+4. **`failed`**: ocorreu um erro ao ler o PDF (arquivo corrompido, inválido ou protegido).
 
-1. **`pending`**: O arquivo foi recebido e salvo no disco, mas a extração de texto ainda não começou.
-2. **`processing`**: O sistema está lendo o PDF e extraindo o texto (usando `pdf-parse`).
-3. **`completed`**: A extração foi concluída com sucesso e o campo `extracted_data` foi populado.
-4. **`failed`**: Ocorreu um erro durante a leitura do PDF (ex: arquivo corrompido ou protegido por senha).
+> Se o PDF for válido mas não tiver texto (por exemplo, apenas imagens), o registro fica `completed` com a mensagem "Nenhum texto extraído (PDF pode ser apenas imagens).".
+
+> No fluxo atual de upload o registro é inserido diretamente como `processing` e atualizado para `completed` ou `failed` ao final da extração. O valor `pending` permanece disponível no schema para atualizações via `PUT /api/documents/:id`.
 
 ---
 
 ## Decisões de Modelagem
 
-### 1. Tabela Única vs. Relacionamento 1:N
-Em vez de criar uma tabela separada para `ExtractedData` com relacionamento 1:N, optou-se por armazenar o texto extraído diretamente na coluna `extracted_data` da tabela `documents`. 
-* **Motivo:** Simplifica as queries, reduz a complexidade do schema e é perfeitamente adequado para o escopo atual, onde um documento gera um único bloco de texto/JSON de saída.
+### 1. Tabela única vs. relacionamento 1:N
 
-### 2. Uso de `AUTOINCREMENT`
-O `id` é gerado automaticamente pelo banco de dados.
-* **Motivo:** Garante integridade referencial, evita colisões de IDs e mantém as URLs da API limpas e previsíveis (ex: `/api/documents/1`).
+Em vez de criar uma tabela separada para os dados extraídos, o texto é armazenado diretamente na coluna `extracted_data`.
 
-### 3. Armazenamento de Datas
-As datas (`created_at`) são armazenadas como `TEXT` no formato ISO 8601 (ex: `2026-09-09T12:00:00.000Z`).
-* **Motivo:** O SQLite não possui um tipo de dado `DATETIME` nativo. Armazenar como string ISO garante compatibilidade total com o JavaScript (`new Date().toISOString()`) e facilita a ordenação e formatação no Front-end.
+- **Motivo:** simplifica as queries, reduz a complexidade do schema e atende ao escopo atual, em que cada documento gera um único bloco de texto de saída.
+
+### 2. `SERIAL` como chave primária
+
+O `id` é gerado automaticamente pelo PostgreSQL.
+
+- **Motivo:** garante unicidade, evita colisões e mantém URLs da API simples e previsíveis (ex.: `/api/documents/1`).
+
+### 3. Datas com `TIMESTAMPTZ`
+
+`created_at` usa o tipo nativo `TIMESTAMPTZ` com `CURRENT_TIMESTAMP`.
+
+- **Motivo:** o PostgreSQL possui tipo de data/hora nativo com fuso horário, evitando conversões manuais e garantindo ordenação correta (`ORDER BY created_at DESC`).
+
+### 4. Inicialização idempotente
+
+`CREATE TABLE IF NOT EXISTS` permite rodar o schema em toda subida do servidor sem recriar ou apagar dados existentes.
+
+---
+
+## Operações realizadas pela API
+
+| Operação | SQL |
+| :--- | :--- |
+| Listar (paginado, filtro opcional) | `SELECT * FROM documents [WHERE status = $1] ORDER BY created_at DESC LIMIT $n OFFSET $m` |
+| Buscar por ID / download | `SELECT * FROM documents WHERE id = $1` |
+| Criar | `INSERT INTO documents (...) VALUES (...) RETURNING id` |
+| Atualizar | `UPDATE documents SET status = $1, extracted_data = $2 WHERE id = $3` |
+| Excluir | `DELETE FROM documents WHERE id = $1` |
+| Exportar XLSX | `SELECT * FROM documents ORDER BY created_at DESC` |
+
+Todas as queries usam parâmetros (`$1`, `$2`, ...), evitando concatenação de valores na SQL.

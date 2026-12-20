@@ -20,7 +20,8 @@ Verifica se a API e o servidor estão funcionando corretamente.
 
 ```json
 {
-  "status": "ok"
+  "status": "ok",
+  "message": "DocTranscriber API is running"
 }
 ```
 
@@ -68,6 +69,14 @@ Realiza o upload de um novo documento PDF. O sistema salva o arquivo e inicia a 
 **Request:** `multipart/form-data`
 
 * `file` (File): O arquivo PDF (obrigatório).
+* Limites: apenas `application/pdf`, com no máximo **10 MB**.
+
+**Erros de upload:**
+
+| Status | Situação |
+| :--- | :--- |
+| `400` | Arquivo não enviado ou tipo diferente de PDF (`Apenas arquivos PDF são permitidos!`). |
+| `400` | Arquivo acima de 10 MB (`Arquivo muito grande. Limite de 10MB.`). |
 
 **Response (201 Created):**
 
