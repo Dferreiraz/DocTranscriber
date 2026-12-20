@@ -1,2 +1,8 @@
 node_modules
 .env
+.env.*
+!.env.example
+
+# Arquivos enviados pelos usuários (mantém apenas a pasta)
+uploads/*
+!uploads/.gitkeep

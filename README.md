@@ -1,65 +1,117 @@
 # 📄 DocTranscriber
 
 <p align="center">
-  <strong>Aplicação Full Stack para upload, processamento e extração de dados de documentos PDF.</strong>
+  <strong>Aplicação Full Stack para upload, processamento e extração de texto de documentos PDF.</strong>
 </p>
 
 <p align="center">
-  •
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white" />
+  <img alt="Express" src="https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white" />
+  <img alt="React" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" />
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white" />
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" />
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white" />
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white" />
+  <img alt="Jest" src="https://img.shields.io/badge/Tested_with-Jest_%2B_Supertest-C21325?style=flat-square&logo=jest&logoColor=white" />
+  <img alt="Licença MIT" src="https://img.shields.io/badge/Licen%C3%A7a-MIT-green?style=flat-square" />
+  <img alt="Status" src="https://img.shields.io/badge/Status-MVP_conclu%C3%ADdo%2C_em_evolu%C3%A7%C3%A3o-yellow?style=flat-square" />
+</p>
+
+<p align="center">
   <a href="#-sobre-o-projeto">Sobre</a> •
   <a href="#-funcionalidades">Funcionalidades</a> •
+  <a href="#-demonstração">Demonstração</a> •
   <a href="#-tecnologias">Tecnologias</a> •
   <a href="#-arquitetura">Arquitetura</a> •
-  <a href="#-estrutura-do-projeto">Estrutura</a> •
-  <a href="#-como-executar">Como Executar</a> •
-  <a href="#-documentação">Documentação</a> •
-  <a href="#-autor">Autor</a> •
+  <a href="#-como-executar">Como executar</a> •
+  <a href="#-roadmap">Roadmap</a> •
+  <a href="#-autor">Autor</a>
 </p>
 
 ---
 
 ## 💻 Sobre o projeto
 
-O **DocTranscriber** é uma aplicação web Full Stack desenvolvida para realizar o **upload, gerenciamento, processamento e extração de dados de documentos PDF**.
+O **DocTranscriber** é uma aplicação web Full Stack que resolve um problema simples e recorrente: transformar o conteúdo de documentos PDF em texto pesquisável e em dados prontos para planilhas.
 
-O projeto foi desenvolvido com foco em colocar em prática conceitos de desenvolvimento **Front-End, Back-End, APIs REST, processamento de arquivos, persistência de dados, arquitetura de aplicações e infraestrutura**.
+O usuário envia um PDF pela interface, o backend valida o arquivo, armazena o documento, extrai o texto e registra o resultado no banco. O conteúdo extraído pode ser lido na própria aplicação, o PDF original pode ser baixado novamente e todos os registros podem ser exportados para uma planilha `.xlsx`.
 
-A aplicação possui uma arquitetura desacoplada, com uma interface desenvolvida em **React** e uma API REST construída com **Node.js e Express**, utilizando **PostgreSQL** para persistência dos dados.
+Principais características:
 
-O sistema também conta com suporte a **Docker e Docker Compose**, permitindo executar a aplicação e seus serviços de forma padronizada em diferentes ambientes.
+- **Extração automática de texto de arquivos PDF**, com preservação de acentuação e caracteres especiais (UTF-8).
+- **Exportação de dados para XLSX** usando `exceljs`.
+- **Arquitetura Full Stack desacoplada**: React no cliente, API REST em Express no servidor e PostgreSQL para persistência.
+- **Empacotamento com Docker**: o frontend é compilado pelo Vite e servido pelo próprio Express, e o PostgreSQL sobe junto via Docker Compose.
 
 ---
 
 ## ⚙️ Funcionalidades
 
-* [x] Upload de documentos PDF
-* [x] Validação de tipo e tamanho dos arquivos
-* [x] Armazenamento dos documentos enviados
-* [x] Extração automática de texto dos PDFs
-* [x] Preservação de acentuação e caracteres especiais utilizando UTF-8
-* [x] Visualização do conteúdo extraído
-* [x] Download do PDF original
-* [x] Exportação dos dados extraídos para XLSX
-* [x] Listagem de documentos
-* [x] Busca e filtragem de documentos
-* [x] Filtragem por status
-* [x] Paginação
-* [x] Exclusão de documentos
-* [x] Atualização parcial de dados e status
-* [x] Comunicação entre Front-End e Back-End através de API REST
-* [x] Persistência de dados utilizando PostgreSQL
-* [x] Interface responsiva
-* [x] Dark Mode
-* [x] Containerização com Docker
-* [x] Orquestração com Docker Compose
+### Upload e processamento
+
+- [x] Envio de arquivos PDF por seleção ou arrastar e soltar
+- [x] Validação de MIME type (somente `application/pdf`)
+- [x] Limite de tamanho de upload de 10 MB
+- [x] Extração automática de texto com `pdf-parse`
+- [x] Preservação de acentuação e caracteres especiais (UTF-8)
+- [x] Armazenamento do PDF em `backend/uploads/` e dos metadados no PostgreSQL
+- [x] Controle de status do processamento (`processing` → `completed` / `failed`)
+- [x] Tratamento de PDFs inválidos ou corrompidos (status `failed` e mensagem no registro)
+
+### Gestão e visualização
+
+- [x] Listagem de documentos em tabela com status e data
+- [x] Visualização do conteúdo extraído em modal
+- [x] Download do PDF original
+- [x] Exclusão do registro de documento
+- [x] Exportação de todos os documentos para XLSX
+- [x] Paginação e filtro por status disponíveis na API REST
+- [x] Atualização parcial de status/dados via API
+- [x] Interface responsiva com Dark Mode
+
+### Infraestrutura
+
+- [x] API REST com Express
+- [x] PostgreSQL como banco de dados relacional
+- [x] Dockerfile com build do frontend e execução do backend
+- [x] Orquestração da aplicação e do banco com Docker Compose
+- [x] Testes automatizados com Jest e Supertest
+
+### Planejadas
+
+- [ ] Busca textual e controles de paginação/filtro na interface
+- [ ] Remoção do arquivo físico ao excluir um documento
+- [ ] Autenticação de usuários
+- [ ] OCR para PDFs escaneados (somente imagem)
+- [ ] CI/CD com GitHub Actions
+- [ ] Screenshots e GIFs da aplicação
+
+> A API aceita `page`, `limit` e `status` em `GET /api/documents`, mas a interface atual sempre carrega a primeira página (10 itens) e não oferece esses controles.
 
 ---
 
-## 🎨 Layout
+## 📸 Demonstração
 
-### Aplicação
+> **Capturas reais ainda não foram adicionadas.** As imagens abaixo serão inseridas após a captura das telas da aplicação em execução. Nenhuma imagem ilustrativa é apresentada como captura do sistema.
 
-> Screenshots da aplicação serão adicionados posteriormente.
+Fluxo previsto para registro visual:
+
+1. **Tela principal** — lista de documentos e área de upload.
+2. **Upload de PDF** — envio por seleção ou arrastar e soltar.
+3. **Resultado da extração** — modal com o texto extraído do documento.
+4. **Exportação XLSX** — download da planilha com todos os registros.
+
+<!--
+  Quando as capturas reais estiverem em assets/, descomente as linhas abaixo.
+
+  | Tela principal | Upload de PDF |
+  | :---: | :---: |
+  | ![Dashboard](assets/dashboard.png) | ![Upload](assets/upload.png) |
+
+  | Resultado da extração | Exportação XLSX |
+  | :---: | :---: |
+  | ![Processamento](assets/processing.png) | ![Exportação](assets/export.png) |
+-->
 
 ---
 
@@ -67,76 +119,65 @@ O sistema também conta com suporte a **Docker e Docker Compose**, permitindo ex
 
 ### Front-End
 
-* **React** — Biblioteca para construção da interface
-* **Vite** — Build tool e ambiente de desenvolvimento
-* **Tailwind CSS** — Estilização da interface
-* **Axios** — Comunicação HTTP com a API
-* **React Router** — Gerenciamento de rotas da aplicação
+- **React 19** — construção da interface
+- **Vite 8** — build tool e servidor de desenvolvimento
+- **Tailwind CSS 4** — estilização
+- **Axios** — comunicação HTTP com a API
 
 ### Back-End
 
-* **Node.js** — Ambiente de execução JavaScript
-* **Express** — Framework para construção da API REST
-* **pg** — Cliente PostgreSQL para Node.js
-* **Multer** — Upload e gerenciamento de arquivos
-* **pdf-parse** — Extração de conteúdo textual de arquivos PDF
-* **ExcelJS** — Geração de arquivos XLSX
-* **dotenv** — Gerenciamento de variáveis de ambiente
+- **Node.js** + **Express 5** — API REST
+- **pg** — cliente PostgreSQL para Node.js
+- **Multer** — upload e validação de arquivos
+- **pdf-parse** (v2) — extração de texto de PDFs
+- **ExcelJS** — geração de planilhas XLSX
+- **dotenv** — variáveis de ambiente
 
-### Banco de Dados
+### Banco de dados
 
-* **PostgreSQL** — Banco de dados relacional principal
+- **PostgreSQL 15** (imagem `postgres:15-alpine` no Docker Compose)
 
-Compatível com ambientes PostgreSQL locais e serviços como:
+### Infraestrutura e testes
 
-* Neon
-* Supabase
-* Render PostgreSQL
-
-### Infraestrutura
-
-* **Docker** — Containerização
-* **Docker Compose** — Orquestração dos serviços
-* **Render** — Deploy da aplicação
-* **Git** — Controle de versão
-* **GitHub** — Hospedagem do código-fonte
+- **Docker** e **Docker Compose**
+- **Jest** + **Supertest**
+- **Git** / **GitHub**
 
 ---
 
 ## 🏗️ Arquitetura
 
-O DocTranscriber utiliza uma arquitetura desacoplada entre **Front-End, Back-End e Banco de Dados**.
+O DocTranscriber é um monorepo com frontend e backend separados por pasta, mas servidos pelo mesmo processo Node em produção: o Express serve a build estática do Vite e a API em `/api`, o que dispensa configuração de CORS.
 
 ```text
-┌──────────────────────────┐
-│      Navegador           │
-│                          │
-│ React + Vite + Tailwind  │
-└────────────┬─────────────┘
-             │
-             │ HTTP / JSON
-             │ Multipart
-             ▼
-┌──────────────────────────┐
-│       API REST           │
-│                          │
-│ Node.js + Express        │
-└───────┬───────────┬──────┘
-        │           │
-        │           │
-        ▼           ▼
-┌────────────┐  ┌──────────────┐
-│   Multer   │  │ PostgreSQL   │
-│            │  │              │
-│ PDF Upload │  │ Persistência │
-└─────┬──────┘  └──────────────┘
-      │
-      ▼
-┌────────────┐
-│  /uploads  │
-│            │
-│ PDF files  │
-└────────────┘
+┌──────────────────────────────┐
+│          Navegador           │
+│  React + Vite + Tailwind     │
+└──────────────┬───────────────┘
+               │ HTTP / JSON + Multipart
+               ▼
+┌──────────────────────────────┐
+│          API REST            │
+│      Node.js + Express       │
+│                              │
+│  logger → json → utf8        │
+│  rotas /api/health           │
+│  rotas /api/documents        │
+│  errorMiddleware (global)    │
+└───────┬──────────────┬───────┘
+        │              │
+        │ Multer       │ pg (Pool)
+        ▼              ▼
+┌──────────────┐  ┌──────────────────┐
+│  /uploads    │  │   PostgreSQL     │
+│  PDFs        │  │   documents      │
+└──────────────┘  └──────────────────┘
+        │
+        ▼
+┌──────────────────────────────┐
+│  pdf-parse → texto extraído  │
+│  exceljs   → exportação XLSX │
+└──────────────────────────────┘
 ```
 
 ### Fluxo principal
@@ -146,24 +187,40 @@ Usuário
    ↓
 Upload do PDF
    ↓
-Validação do arquivo
+Multer (valida MIME + limite de 10 MB)
    ↓
-Multer
+Arquivo salvo em backend/uploads/
    ↓
-Armazenamento do PDF
+Registro criado no PostgreSQL (status "processing")
    ↓
-Processamento / Extração de texto
+Extração de texto com pdf-parse
    ↓
-Persistência dos dados
+Atualização do registro (status "completed" ou "failed")
    ↓
-PostgreSQL
+API REST → Front-End
    ↓
-API REST
-   ↓
-Front-End
-   ↓
-Visualização / Exportação
+Visualização / Download / Exportação XLSX
 ```
+
+### Responsabilidades
+
+- **Frontend** (`frontend/`): interface, upload, listagem, modal de leitura, ações de download, exclusão e exportação. Em desenvolvimento roda no Vite (porta 5173) com proxy para a API; em produção é servido como estático pelo Express.
+- **Backend** (`backend/`): API REST, validação de upload, extração de PDF, persistência e geração de XLSX.
+- **Banco** (`database/schema.sql`): define a tabela `documents`, criada automaticamente na inicialização do servidor (`initDb`).
+- **Docker** (`Dockerfile` + `docker-compose.yml`): build do frontend, execução do backend e serviço PostgreSQL com volume persistente.
+
+### Decisões técnicas
+
+O detalhamento completo está em [`docs/decisions.md`](docs/decisions.md). Resumo do que é comprovado pelo código atual:
+
+| Decisão | Implementação real |
+| :--- | :--- |
+| API REST com Express | Rotas em `backend/src/routes/`, controllers em `backend/src/controllers/`. |
+| PostgreSQL com `pg` | `Pool` configurado em `backend/src/database/db.js`; schema em `database/schema.sql`. |
+| Multer para uploads | `diskStorage` em `backend/uploads/`, filtro de MIME e limite de 10 MB. |
+| `pdf-parse` para extração | Classe `PDFParse` usada em `documentController.createDocument`. |
+| `exceljs` para exportação | `Workbook` → `Worksheet` → `xlsx.write(res)` em `exportDocuments`. |
+| Monorepo servido por um único processo | `express.static` da build do frontend + fallback SPA em `server.js`. |
 
 ---
 
@@ -174,41 +231,33 @@ DocTranscriber/
 │
 ├── backend/
 │   ├── src/
-│   │   ├── controllers/
-│   │   │   └── # Lógica das operações e respostas HTTP
-│   │   │
-│   │   ├── database/
-│   │   │   └── # Configuração da conexão com PostgreSQL
-│   │   │
-│   │   ├── middlewares/
-│   │   │   └── # Middlewares da aplicação
-│   │   │
-│   │   ├── routes/
-│   │   │   └── # Definição das rotas da API
-│   │   │
-│   │   └── server.js
-│   │       # Ponto de entrada da API
-│   │
-│   ├── uploads/
-│   │   └── # Arquivos PDF enviados
-│   │
-│   └── .env
-│       # Variáveis de ambiente
+│   │   ├── controllers/     # Regras de cada endpoint
+│   │   ├── database/        # Pool PostgreSQL e initDb
+│   │   ├── middlewares/     # Logger, UTF-8, upload (Multer), erros
+│   │   ├── routes/          # Rotas /api/health e /api/documents
+│   │   └── server.js        # Ponto de entrada do Express
+│   ├── tests/               # Jest + Supertest
+│   ├── uploads/             # PDFs enviados (não versionados)
+│   ├── .env.example
+│   └── package.json
 │
 ├── frontend/
+│   ├── public/
 │   ├── src/
-│   └── # Interface React
+│   │   ├── components/      # Header, UploadArea, DocumentList, StatusBadge
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── vite.config.js       # Proxy de /api para localhost:3000 em dev
+│   └── package.json
 │
 ├── database/
-│   └── schema.sql
-│       # Estrutura inicial do banco
+│   └── schema.sql           # Tabela documents (PostgreSQL)
 │
-├── docker-compose.yml
-│   # Orquestração dos serviços
-│
+├── docs/                    # Branding, arquitetura, API, banco, decisões, roadmap
+├── assets/                  # Screenshots e GIFs (a preencher)
 ├── Dockerfile
-│   # Configuração da imagem Docker
-│
+├── docker-compose.yml
+├── LICENSE
 └── README.md
 ```
 
@@ -218,16 +267,10 @@ DocTranscriber/
 
 ### Pré-requisitos
 
-Antes de executar o projeto, certifique-se de possuir:
-
-* [Git](https://git-scm.com/)
-* [Node.js](https://nodejs.org/) — v18 ou superior recomendado
-* [PostgreSQL](https://www.postgresql.org/)
-* [Docker](https://www.docker.com/) — opcional para execução via containers
-
----
-
-### 1. Clone o repositório
+- [Git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/) 22 ou superior (o Dockerfile usa `node:22-alpine`)
+- [npm](https://www.npmjs.com/)
+- [PostgreSQL](https://www.postgresql.org/) 15+ **ou** [Docker](https://www.docker.com/) com Docker Compose
 
 ```bash
 git clone https://github.com/Dferreiraz/DocTranscriber.git
@@ -236,149 +279,174 @@ cd DocTranscriber
 
 ---
 
-### 2. Configure as variáveis de ambiente
+### Opção 1 — Com Docker
 
-Crie um arquivo `.env` dentro da pasta `backend/`:
+O `docker-compose.yml` sobe dois serviços: `app` (backend + frontend compilado) e `db` (PostgreSQL).
 
-```env
-PORT=3000
-NODE_ENV=development
+1. **Crie o `.env` da raiz** (usado pelo Compose para substituir as variáveis do serviço `db`):
 
-DB_HOST=localhost
-DB_PORT=5432
-DB_USER=postgres
-DB_PASSWORD=sua_senha_aqui
-DB_NAME=doctranscriber
-```
+   ```env
+   DB_USER=postgres
+   DB_PASSWORD=postgres
+   DB_NAME=doctranscriber
+   ```
 
-> **Nota:** a estrutura necessária para a tabela `documents` é criada automaticamente durante a inicialização da aplicação.
+2. **Crie o `backend/.env`** (carregado pelo serviço `app` via `env_file`). Dentro do container o banco é acessível pelo host `db`:
 
----
+   ```env
+   PORT=3000
+   NODE_ENV=development
+   DB_HOST=db
+   DB_PORT=5432
+   DB_USER=postgres
+   DB_PASSWORD=postgres
+   DB_NAME=doctranscriber
+   ```
 
-### 3. Execute o Back-End
+3. **Suba os serviços:**
 
-Entre na pasta do Back-End e instale as dependências:
+   ```bash
+   docker compose up -d --build
+   ```
 
-```bash
-cd backend
-npm install
-```
+4. **Acesse:** [http://localhost:3000](http://localhost:3000)
 
-Inicie o servidor:
+5. **Acompanhe ou encerre:**
 
-```bash
-node src/server.js
-```
+   ```bash
+   docker compose logs -f
+   docker compose down
+   ```
 
-A API estará disponível em:
-
-```text
-http://localhost:3000
-```
-
----
-
-### 4. Execute o Front-End
-
-Abra outro terminal e execute:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-A interface estará disponível em:
-
-```text
-http://localhost:5173
-```
+> Os PDFs enviados ficam no volume bind `./backend/uploads` e os dados do banco no volume nomeado `postgres_data`.
 
 ---
 
-## 🐳 Executando com Docker
+### Opção 2 — Sem Docker
 
-O projeto também pode ser executado utilizando **Docker Compose**.
+1. **Instale as dependências:**
 
-Na raiz do projeto, configure as variáveis de ambiente necessárias e execute:
+   ```bash
+   npm install --prefix backend
+   npm install --prefix frontend
+   ```
 
-```bash
-docker compose up -d --build
-```
+2. **Crie o banco no PostgreSQL:**
 
-Para visualizar os containers:
+   ```sql
+   CREATE DATABASE doctranscriber;
+   ```
 
-```bash
-docker compose ps
-```
+   A tabela `documents` é criada automaticamente na inicialização do backend, a partir de `database/schema.sql`.
 
-Para acompanhar os logs:
+3. **Configure `backend/.env`:**
 
-```bash
-docker compose logs -f
-```
+   ```env
+   PORT=3000
+   NODE_ENV=development
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_USER=postgres
+   DB_PASSWORD=sua_senha
+   DB_NAME=doctranscriber
+   ```
 
-Para encerrar a aplicação:
+4. **Inicie o backend:**
 
-```bash
-docker compose down
-```
+   ```bash
+   npm start --prefix backend
+   ```
 
-A aplicação estará disponível em:
+   A API estará em [http://localhost:3000](http://localhost:3000).
 
-```text
-http://localhost:3000
-```
+5. **Inicie o frontend (outro terminal):**
+
+   ```bash
+   npm run dev --prefix frontend
+   ```
+
+   A interface estará em [http://localhost:5173](http://localhost:5173), com proxy de `/api` para a porta 3000.
 
 ---
 
 ## 🔐 Variáveis de ambiente
 
-As credenciais e configurações sensíveis não devem ser versionadas no repositório.
+As variáveis estão documentadas em [`backend/.env.example`](backend/.env.example). Nunca versione o `.env` real.
 
-O arquivo `.env` deve ser incluído no `.gitignore`:
+| Variável | Obrigatória | Descrição |
+| :--- | :---: | :--- |
+| `PORT` | não | Porta do servidor Express (padrão `3000`). |
+| `NODE_ENV` | não | Ambiente (`development` expõe mensagens de erro nas respostas 500). |
+| `DB_HOST` | sim | Host do PostgreSQL (`db` no Docker, `localhost` fora dele). |
+| `DB_PORT` | não | Porta do PostgreSQL (padrão `5432`). |
+| `DB_USER` | sim | Usuário do banco. |
+| `DB_PASSWORD` | sim | Senha do banco. |
+| `DB_NAME` | sim | Nome do banco (`doctranscriber`). |
 
-```gitignore
-.env
-```
-
-Em ambientes de produção, as variáveis devem ser configuradas diretamente na plataforma de hospedagem ou no ambiente de execução dos containers.
+O frontend **não usa variáveis de ambiente**: as requisições usam URLs relativas (`/api/...`) e o proxy do Vite em desenvolvimento.
 
 ---
 
 ## 📚 Documentação
 
-A documentação técnica do projeto está organizada nos seguintes tópicos:
+- [Arquitetura](docs/architecture.md)
+- [API REST](docs/api.md)
+- [Banco de dados](docs/database.md)
+- [Decisões técnicas (ADR)](docs/decisions.md)
+- [Roadmap](docs/roadmap.md)
+- [Branding](docs/branding.md)
 
-* **Branding**
-* **Roadmap**
-* **Architecture**
-* **API**
-* **Database**
-* **Technical Decisions**
+---
 
-Esses documentos apresentam detalhes sobre as decisões técnicas, arquitetura, banco de dados, endpoints e evolução planejada da aplicação.
+## ⚠️ Limitações conhecidas
 
+- A interface carrega apenas a primeira página da API (10 documentos) e não expõe busca, paginação ou filtro por status.
+- A exclusão remove o registro do banco, mas não apaga o PDF de `backend/uploads/`.
+- A pasta `/uploads` é servida publicamente pelo Express e não há autenticação na API.
+- A conexão com o PostgreSQL usa SSL fixo (`rejectUnauthorized: false`); ambientes locais sem SSL podem exigir ajuste de configuração.
+- Os testes de integração dependem de um PostgreSQL em execução e gravam arquivos em `backend/uploads/`.
 
+---
+
+## 🗺️ Roadmap
+
+- [x] Upload e validação de PDFs
+- [x] Extração de texto
+- [x] Persistência em PostgreSQL
+- [x] Exportação XLSX
+- [x] Docker e Docker Compose
+- [x] Testes automatizados (Jest + Supertest)
+- [x] Dark Mode e interface responsiva
+- [ ] Screenshots e GIFs
+- [ ] CI/CD com GitHub Actions
+- [ ] Autenticação de usuários
+- [ ] OCR para PDFs escaneados
+- [ ] Busca, paginação e filtros na interface
+- [ ] Limpeza do arquivo físico ao excluir um documento
+- [ ] Testes isolados com banco dedicado
+
+---
 
 ## 📌 Status
 
-✅ **Concluído**
+**MVP concluído, com próximas iterações planejadas.**
 
-Funcionalidades relacionadas ao processamento e extração de dados dos documentos, exportação para XLSX e infraestrutura com Docker estão planejadas para as próximas etapas do projeto.
+O fluxo principal (upload → extração → visualização → download → exportação XLSX) está implementado, assim como a persistência em PostgreSQL e o ambiente Docker. As pendências estão listadas no [roadmap](#-roadmap) e na seção de limitações conhecidas abaixo.
 
 ---
 
 ## 🦸 Autor
 
-<a href="https://www.linkedin.com/in/davirobertoferreira/">
-Davi Ferreira</a>
-<br />
+**Davi Ferreira**
 
-[![Gmail Badge](https://img.shields.io/badge/-davi2580vege@gmail.com-c14438?style=flat-square\&logo=Gmail\&logoColor=white\&link=mailto\:davi2580vege@gmail.com)](mailto:davi2580@gmail.com)
+<a href="https://www.linkedin.com/in/davirobertoferreira/">LinkedIn</a>
 
 ---
 
-Feito por **Davi Ferreira** 👋🏽 [Entre em contato!](https://www.linkedin.com/in/davirobertoferreira/)
+## 📄 Licença
+
+Distribuído sob a licença **MIT**. Consulte [LICENSE](LICENSE) para mais detalhes.
 
 ---
+
+Feito por **Davi Ferreira** 👋🏽

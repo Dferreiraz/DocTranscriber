@@ -4,7 +4,7 @@
 
 O DocTranscriber adota uma arquitetura **Monorepo** com deploy unificado. Embora o Frontend e o Backend sejam desenvolvidos de forma desacoplada, com tecnologias e pastas separadas, em produção eles são compilados e servidos por um único processo Node.js.
 
-Isso simplifica a infraestrutura, reduz os custos de hospedagem e elimina problemas de CORS (Cross-Origin Resource Sharing).
+Isso simplifica a infraestrutura, reduz os custos de hospedagem e elimina problemas de CORS (Cross-Origin Resource Sharing) em produção, já que frontend e API compartilham a mesma origem. Em desenvolvimento, o proxy do Vite cumpre o mesmo papel.
 
 ---
 
@@ -18,10 +18,10 @@ Isso simplifica a infraestrutura, reduz os custos de hospedagem e elimina proble
         │
         ▼ (Requisições AJAX via Axios para /api/*)
 [ Backend: Node.js + Express ]
-        ├── [ Middlewares ] (Logger, CORS, Tratamento de Erros)
+        ├── [ Middlewares ] (Logger, UTF-8, Tratamento de Erros)
         ├── [ Multer ] (Intercepta uploads, valida e salva em /uploads)
         ├── [ Controllers ] (Orquestram a lógica e chamam o banco)
-        └── [ Database: SQLite ] (Persiste metadados via better-sqlite3)
+        └── [ Database: PostgreSQL ] (Persiste metadados via pg Pool)
 ```
 
 ---
@@ -34,7 +34,7 @@ DocTranscriber/
 ├── backend/                  # Lógica do servidor e API
 │   ├── src/
 │   │   ├── controllers/      # Lógica de negócio e manipulação de requisições
-│   │   ├── database/         # Configuração e inicialização do SQLite
+│   │   ├── database/         # Pool PostgreSQL e inicialização do schema
 │   │   ├── middlewares/      # Logger, Upload (Multer), Tratamento de Erros
 │   │   ├── routes/           # Definição dos endpoints da API
 │   │   └── server.js         # Ponto de entrada do Express
@@ -84,8 +84,9 @@ Peças fundamentais que interceptam requisições antes de chegarem aos controll
 
 ### 4. Banco de Dados
 
-* **Tecnologia:** SQLite (via `better-sqlite3`).
-* **Estratégia:** Tabela única (`documents`) com `AUTOINCREMENT`. O texto extraído é armazenado diretamente na coluna `extracted_data` para otimizar as leituras.
+* **Tecnologia:** PostgreSQL (via `pg`), com schema definido em `database/schema.sql`.
+* **Estratégia:** Tabela única (`documents`) com `SERIAL` como chave primária. O texto extraído é armazenado diretamente na coluna `extracted_data` para otimizar as leituras.
+* **Inicialização:** o `initDb()` executa o `schema.sql` (`CREATE TABLE IF NOT EXISTS`) na subida do servidor.
 
 ---
 
