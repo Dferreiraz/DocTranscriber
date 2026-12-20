@@ -76,7 +76,8 @@ Este documento acompanha a evolução do projeto, desde o planejamento até o de
 ---
 
 ## Fase 8 — Próximas iterações
-- [ ] Screenshots e GIFs reais da aplicação
+- [ ] GIF demonstrando o fluxo completo
+- [ ] Print da exportação XLSX
 - [ ] CI/CD com GitHub Actions
 - [ ] Autenticação de usuários
 - [ ] OCR para PDFs escaneados

@@ -18,11 +18,13 @@ Isso simplifica a infraestrutura, reduz os custos de hospedagem e elimina proble
         │
         ▼ (Requisições AJAX via Axios para /api/*)
 [ Backend: Node.js + Express ]
-        ├── [ Middlewares ] (Logger, UTF-8, Tratamento de Erros)
+        ├── [ Middlewares ] (Logger, express.json, Tratamento de Erros)
         ├── [ Multer ] (Intercepta uploads, valida e salva em /uploads)
         ├── [ Controllers ] (Orquestram a lógica e chamam o banco)
         └── [ Database: PostgreSQL ] (Persiste metadados via pg Pool)
 ```
+
+> Não há middleware de CORS: em produção o frontend é servido pelo mesmo processo Express (same-origin) e, em desenvolvimento, o proxy do Vite evita cross-origin.
 
 ---
 

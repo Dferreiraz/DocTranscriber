@@ -56,9 +56,20 @@ const getDocumentDownload = async (req, res, next) => {
         const document = rows[0]
         
         if (!document) return res.status(404).json({ message: 'Documento não encontrado' })
-        
-        const filePath = path.join(__dirname, '..', '..', document.filepath)
-        res.download(filePath, document.filename)
+
+        const uploadsDir = path.resolve(__dirname, '..', '..', 'uploads')
+        const fileName = path.basename(document.filepath)
+        const fullPath = path.resolve(uploadsDir, fileName)
+
+        if (!fullPath.startsWith(uploadsDir + path.sep)) {
+            return res.status(400).json({ error: 'Caminho de arquivo inválido' })
+        }
+
+        if (!fs.existsSync(fullPath)) {
+            return res.status(404).json({ message: 'Arquivo não encontrado no servidor' })
+        }
+
+        res.download(fullPath, document.filename)
     } catch (error) { next(error) }
 }
 

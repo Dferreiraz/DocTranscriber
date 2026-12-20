@@ -45,7 +45,7 @@ Principais características:
 
 ---
 
-## ⚙️ Funcionalidades
+## ⚙ Funcionalidades
 
 ### Upload e processamento
 
@@ -83,39 +83,55 @@ Principais características:
 - [ ] Remoção do arquivo físico ao excluir um documento
 - [ ] Autenticação de usuários
 - [ ] OCR para PDFs escaneados (somente imagem)
+- [ ] GIF demonstrando o fluxo completo
 - [ ] CI/CD com GitHub Actions
-- [ ] Screenshots e GIFs da aplicação
 
-> A API aceita `page`, `limit` e `status` em `GET /api/documents`, mas a interface atual sempre carrega a primeira página (10 itens) e não oferece esses controles.
-
----
-
-## 📸 Demonstração
-
-> **Capturas reais ainda não foram adicionadas.** As imagens abaixo serão inseridas após a captura das telas da aplicação em execução. Nenhuma imagem ilustrativa é apresentada como captura do sistema.
-
-Fluxo previsto para registro visual:
-
-1. **Tela principal** — lista de documentos e área de upload.
-2. **Upload de PDF** — envio por seleção ou arrastar e soltar.
-3. **Resultado da extração** — modal com o texto extraído do documento.
-4. **Exportação XLSX** — download da planilha com todos os registros.
-
-<!--
-  Quando as capturas reais estiverem em assets/, descomente as linhas abaixo.
-
-  | Tela principal | Upload de PDF |
-  | :---: | :---: |
-  | ![Dashboard](assets/dashboard.png) | ![Upload](assets/upload.png) |
-
-  | Resultado da extração | Exportação XLSX |
-  | :---: | :---: |
-  | ![Processamento](assets/processing.png) | ![Exportação](assets/export.png) |
--->
+> A API aceita `page`, `limit` e `status` em `GET /api/documents`. A interface atual não expõe esses controles e carrega apenas a primeira página (10 itens) na listagem.
 
 ---
 
-## 🛠️ Tecnologias
+### 📸 Demonstração
+
+**1. Backend — Boot limpo com Neon + logs de operação**
+
+O servidor conecta ao PostgreSQL via `DATABASE_URL`, executa o `schema.sql` automaticamente e registra o ciclo CRUD completo (upload, listagem, exclusão):
+
+![Terminal do backend conectando ao PostgreSQL e registrando operações](./assets/backend-terminal.png)
+
+---
+
+**2. Dashboard — Upload e gestão de documentos**
+
+Interface com drag-and-drop, listagem de documentos, badges de status, ações (visualizar, baixar, excluir) e alternância de tema claro/escuro:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/dashboard-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/dashboard-light.png">
+  <img alt="Dashboard do DocTranscriber com lista de documentos" src="./assets/dashboard-light.png" width="100%">
+</picture>
+
+---
+
+**3. Extração de texto com UTF-8 preservado**
+
+O diferencial do projeto: extração automática de texto de PDFs com **acentuação integralmente preservada** (`ç`, `ã`, `é`, `õ`, `à`), sem mojibake:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/texto-extraido-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/texto-extraido-light.png">
+  <img alt="Modal de visualização do texto extraído com acentuação preservada" src="./assets/texto-extraido-light.png" width="100%">
+</picture>
+
+---
+
+**4. Exportação para XLSX**
+
+Todos os documentos processados podem ser exportados em planilha Excel com um clique:
+
+<!-- TODO: adicionar print da exportação XLSX -->
+---
+
+## 🛠 Tecnologias
 
 ### Front-End
 
@@ -145,7 +161,7 @@ Fluxo previsto para registro visual:
 
 ---
 
-## 🏗️ Arquitetura
+## 🏗 Arquitetura
 
 O DocTranscriber é um monorepo com frontend e backend separados por pasta, mas servidos pelo mesmo processo Node em produção: o Express serve a build estática do Vite e a API em `/api`, o que dispensa configuração de CORS.
 
@@ -160,7 +176,8 @@ O DocTranscriber é um monorepo com frontend e backend separados por pasta, mas 
 │          API REST            │
 │      Node.js + Express       │
 │                              │
-│  logger → json → utf8        │
+│  logger → express.json() → rotas │
+│  (sem CORS: same-origin)      │
 │  rotas /api/health           │
 │  rotas /api/documents        │
 │  errorMiddleware (global)    │
@@ -233,7 +250,7 @@ DocTranscriber/
 │   ├── src/
 │   │   ├── controllers/     # Regras de cada endpoint
 │   │   ├── database/        # Pool PostgreSQL e initDb
-│   │   ├── middlewares/     # Logger, UTF-8, upload (Multer), erros
+│   │   ├── middlewares/     # Logger, upload (Multer), tratamento de erros
 │   │   ├── routes/          # Rotas /api/health e /api/documents
 │   │   └── server.js        # Ponto de entrada do Express
 │   ├── tests/               # Jest + Supertest
@@ -254,7 +271,7 @@ DocTranscriber/
 │   └── schema.sql           # Tabela documents (PostgreSQL)
 │
 ├── docs/                    # Branding, arquitetura, API, banco, decisões, roadmap
-├── assets/                  # Screenshots e GIFs (a preencher)
+├── assets/                  # Screenshots da aplicação
 ├── Dockerfile
 ├── docker-compose.yml
 ├── LICENSE
@@ -281,9 +298,13 @@ cd DocTranscriber
 
 ### Opção 1 — Com Docker
 
-O `docker-compose.yml` sobe dois serviços: `app` (backend + frontend compilado) e `db` (PostgreSQL).
+> ⚠️ As instruções de Docker foram escritas para ambiente Linux; em Windows sem WSL2, use o fluxo manual (backend + frontend separados) com PostgreSQL local ou Neon. O Docker não pôde ser validado neste ambiente.
 
-1. **Crie o `.env` da raiz** (usado pelo Compose para substituir as variáveis do serviço `db`):
+O `docker-compose.yml` sobe dois serviços: `app` (backend + frontend compilado) e `db` (PostgreSQL 15).
+
+**Existem dois contextos de variáveis de ambiente:**
+
+1. **`.env` na raiz** — lido pelo próprio Docker Compose para substituir `${DB_USER}`, `${DB_PASSWORD}` e `${DB_NAME}` na configuração do serviço `db`:
 
    ```env
    DB_USER=postgres
@@ -291,17 +312,15 @@ O `docker-compose.yml` sobe dois serviços: `app` (backend + frontend compilado)
    DB_NAME=doctranscriber
    ```
 
-2. **Crie o `backend/.env`** (carregado pelo serviço `app` via `env_file`). Dentro do container o banco é acessível pelo host `db`:
+2. **`backend/.env`** — carregado pelo serviço `app` via `env_file`. Dentro do container, o banco é acessível pelo host `db`:
 
    ```env
    PORT=3000
    NODE_ENV=development
-   DB_HOST=db
-   DB_PORT=5432
-   DB_USER=postgres
-   DB_PASSWORD=postgres
-   DB_NAME=doctranscriber
+   DATABASE_URL=postgresql://postgres:postgres@db:5432/doctranscriber
    ```
+
+   O PostgreSQL do Compose não usa SSL, por isso não há `sslmode` na URL.
 
 3. **Suba os serviços:**
 
@@ -319,6 +338,10 @@ O `docker-compose.yml` sobe dois serviços: `app` (backend + frontend compilado)
    ```
 
 > Os PDFs enviados ficam no volume bind `./backend/uploads` e os dados do banco no volume nomeado `postgres_data`.
+
+> ⚠️ O serviço `db` expõe a porta `5432` no host; se já houver um PostgreSQL local rodando, haverá conflito de porta.
+
+> 💡 O Compose ainda usa variáveis `DB_*` para o serviço `db` e `DATABASE_URL` para o app. Uma unificação futura (por exemplo, `env_file` também no `db`) simplificaria a configuração, mas não foi feita nesta etapa.
 
 ---
 
@@ -344,12 +367,10 @@ O `docker-compose.yml` sobe dois serviços: `app` (backend + frontend compilado)
    ```env
    PORT=3000
    NODE_ENV=development
-   DB_HOST=localhost
-   DB_PORT=5432
-   DB_USER=postgres
-   DB_PASSWORD=sua_senha
-   DB_NAME=doctranscriber
+   DATABASE_URL=postgresql://postgres:sua_senha@localhost:5432/doctranscriber
    ```
+
+   Para serviços gerenciados, use a connection string do provedor com `?sslmode=verify-full`.
 
 4. **Inicie o backend:**
 
@@ -377,11 +398,7 @@ As variáveis estão documentadas em [`backend/.env.example`](backend/.env.examp
 | :--- | :---: | :--- |
 | `PORT` | não | Porta do servidor Express (padrão `3000`). |
 | `NODE_ENV` | não | Ambiente (`development` expõe mensagens de erro nas respostas 500). |
-| `DB_HOST` | sim | Host do PostgreSQL (`db` no Docker, `localhost` fora dele). |
-| `DB_PORT` | não | Porta do PostgreSQL (padrão `5432`). |
-| `DB_USER` | sim | Usuário do banco. |
-| `DB_PASSWORD` | sim | Senha do banco. |
-| `DB_NAME` | sim | Nome do banco (`doctranscriber`). |
+| `DATABASE_URL` | sim | Connection string do PostgreSQL. O SSL é habilitado pelo `sslmode` da própria URL: use `?sslmode=verify-full` em serviços gerenciados (Neon, Supabase, Render); omita para PostgreSQL local/Docker sem SSL. Não existe mais variável `DB_SSL`. |
 
 O frontend **não usa variáveis de ambiente**: as requisições usam URLs relativas (`/api/...`) e o proxy do Vite em desenvolvimento.
 
@@ -402,13 +419,13 @@ O frontend **não usa variáveis de ambiente**: as requisições usam URLs relat
 
 - A interface carrega apenas a primeira página da API (10 documentos) e não expõe busca, paginação ou filtro por status.
 - A exclusão remove o registro do banco, mas não apaga o PDF de `backend/uploads/`.
-- A pasta `/uploads` é servida publicamente pelo Express e não há autenticação na API.
-- A conexão com o PostgreSQL usa SSL fixo (`rejectUnauthorized: false`); ambientes locais sem SSL podem exigir ajuste de configuração.
+- SSL é configurado via `sslmode` na `DATABASE_URL` (recomendado: `verify-full` para serviços gerenciados como Neon).
+- Não há autenticação de usuários nem rate limiting; `/uploads` é servido publicamente (adequado para projeto de portfólio, não para produção).
 - Os testes de integração dependem de um PostgreSQL em execução e gravam arquivos em `backend/uploads/`.
 
 ---
 
-## 🗺️ Roadmap
+## 🗺 Roadmap
 
 - [x] Upload e validação de PDFs
 - [x] Extração de texto
@@ -417,7 +434,9 @@ O frontend **não usa variáveis de ambiente**: as requisições usam URLs relat
 - [x] Docker e Docker Compose
 - [x] Testes automatizados (Jest + Supertest)
 - [x] Dark Mode e interface responsiva
-- [ ] Screenshots e GIFs
+- [x] Correção do bug de extração (`utf8Middleware` corrompia uploads binários)
+- [ ] GIF demonstrando o fluxo completo
+- [ ] Print da exportação XLSX
 - [ ] CI/CD com GitHub Actions
 - [ ] Autenticação de usuários
 - [ ] OCR para PDFs escaneados

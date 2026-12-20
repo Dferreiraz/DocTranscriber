@@ -108,8 +108,8 @@ O SQLite não atende bem a ambientes de produção com múltiplas instâncias e 
 
 ### Consequências
 - A tabela passa a usar `SERIAL` como chave primária e `TIMESTAMPTZ` para datas.
-- A aplicação exige variáveis `DB_*` para conexão.
-- A dependência `better-sqlite3` permanece declarada no `backend/package.json`, mas não é mais usada pelo código.
+- A aplicação usa uma connection string única em `DATABASE_URL`.
+- A dependência `better-sqlite3` foi removida do `backend/package.json`, pois não é mais usada pelo código.
 
 ### Data
 Registrada em 20/12/2026 (documentação retroativa da migração).
@@ -142,3 +142,24 @@ Os testes de documentos dependem de um PostgreSQL acessível com as variáveis d
 
 ### Data
 Registrada em 20/12/2026 (documentação retroativa).
+
+---
+
+## ADR-011 — Connection string única, SSL via sslmode e remoção do utf8Middleware
+
+### Decisão
+1. Configurar o PostgreSQL por uma única `DATABASE_URL`, com o SSL definido pelo `sslmode` da própria URL (`verify-full` em serviços gerenciados).
+2. Remover o `utf8Middleware`, que chamava `req.setEncoding('utf8')` em requisições multipart.
+
+### Motivo
+- A connection string única é o padrão dos provedores gerenciados (Neon, Supabase, Render) e elimina a combinação de variáveis `DB_*` com `DB_SSL`.
+- `sslmode=verify-full` valida o certificado do servidor, em vez de desabilitar a verificação (`rejectUnauthorized: false`).
+- `req.setEncoding('utf8')` fazia o Multer gravar o binário do PDF como texto re-codificado em UTF-8, substituindo bytes inválidos por `U+FFFD`. O PDF chegava corrompido ao `pdf-parse`, que retornava apenas marcadores de página (`-- 1 of 1 --`) com status `completed`.
+
+### Consequências
+- A configuração do banco no backend passa a ser apenas `DATABASE_URL` (sem `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` ou `DB_SSL`).
+- O serviço `db` do Docker Compose ainda usa `DB_*` para inicializar o PostgreSQL; são contextos diferentes (Compose vs. aplicação).
+- Uploads binários voltam a ser preservados; PDFs já corrompidos precisam ser reenviados.
+
+### Data
+Registrada em 20/12/2026.
